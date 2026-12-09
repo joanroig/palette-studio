@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { buildSyncPayload, parseSyncPayload } from "../../web/src/app/cloud/serializer.js";
+import { buildSyncPayload, parseSyncPayload, resolveSyncedPreferences } from "../../web/src/app/cloud/serializer.js";
 import type { Palette, Preferences } from "../../web/src/app/types.js";
 
 const samplePalette: Palette = {
@@ -33,6 +33,27 @@ test("buildSyncPayload includes palettes, preferences, and revision", () => {
   assert.equal(payload.preferences.theme, "studio");
   assert.deepEqual(payload.libraryOrder, ["palette:palette-1"]);
   assert.ok(payload.revision);
+});
+
+test("Chinese language and color names stay local while the library uses v4-compatible preferences", () => {
+  const local: Preferences = { ...samplePreferences, language: "zh", colorNameFormat: "chinese" };
+  const payload = buildSyncPayload([samplePalette], [], samplePalette.id, local, []);
+
+  assert.equal(payload.preferences.language, "system");
+  assert.equal(payload.preferences.colorNameFormat, "pantone");
+  assert.equal(parseSyncPayload(payload)?.palettes[0].name, samplePalette.name);
+  assert.deepEqual(resolveSyncedPreferences(payload.preferences, local), local);
+});
+
+test("remote theme, language and color names still sync for existing preferences", () => {
+  const remote = { ...samplePreferences, language: "es", theme: "noir", colorNameFormat: "html" } as const;
+  const { preferences } = buildSyncPayload([samplePalette], [], samplePalette.id, remote, []);
+  assert.deepEqual(resolveSyncedPreferences(preferences, samplePreferences), remote);
+  assert.deepEqual(resolveSyncedPreferences(preferences, { language: "zh", colorNameFormat: "chinese" }), {
+    ...remote,
+    language: "zh",
+    colorNameFormat: "chinese",
+  });
 });
 
 test("parseSyncPayload validates a sync payload", () => {
