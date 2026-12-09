@@ -51,8 +51,10 @@ export type Preferences = {
   language?: "system" | "en" | "es" | "zh";
 };
 
-/** Cloud sync starts with v4, so its first published schema stores every current preference. */
-export type StoredPreferences = Required<Preferences>;
+/** The cloud sync preferences must stay readable by released v4 clients. */
+export type StoredPreferences = Required<Omit<Preferences, "language">> & {
+  language: "system" | "en" | "es";
+};
 
 export type ExportMode = "single" | "batch";
 

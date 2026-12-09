@@ -378,7 +378,8 @@ const zh: TranslationMap = {
   "license.summary.item3":
     "你可以分享副本（修改过的或未修改的），但每份副本都必须附上本许可证（或它的链接），以及所有以“Required Notice:”开头的声明。",
   "license.summary.item4": "如果你书面声称本软件侵犯了某项专利，你获得的专利许可会立即终止。",
-  "license.summary.item5": "如果你违反了条款，只有在收到书面通知后 32 天内改正，才能继续保留许可。",
+  "license.summary.item5":
+    "首次收到违规书面通知后，如果你在收到通知之日起 32 天内完全遵守条款，并采取切实措施纠正以往的违规行为，就可以继续保留许可。",
   "license.summary.item6": "本软件按“原样”提供，不附带任何担保，作者不对任何损失承担责任。",
   "license.summary.note": "本概括仅为方便阅读，不构成法律意见。如有出入，以下方英文许可证全文为准。",
   "editor.paletteName.label": "调色板名称",

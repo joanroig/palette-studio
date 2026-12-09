@@ -388,7 +388,7 @@ const es: TranslationMap = {
     'Puedes compartir copias, modificadas o no, siempre que cada una incluya esta licencia (o su enlace) y las líneas "Required Notice:".',
   "license.summary.item4": "Tu licencia de patentes termina si afirmas por escrito que el software infringe una patente.",
   "license.summary.item5":
-    "Si incumples los términos, solo conservas la licencia si corriges el problema en los 32 días siguientes a recibir un aviso por escrito.",
+    "Tras recibir el primer aviso por escrito de una infracción, puedes conservar tus licencias si cumples plenamente los términos y tomas medidas prácticas para corregir infracciones anteriores en los 32 días siguientes a la recepción del aviso.",
   "license.summary.item6": "El software se ofrece tal cual, sin garantía, y el autor no es responsable de ningún daño.",
   "license.summary.note":
     "Este resumen es solo orientativo y no constituye asesoramiento legal. Solo el texto completo de la licencia que aparece abajo es vinculante.",

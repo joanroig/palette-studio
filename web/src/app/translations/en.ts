@@ -386,7 +386,7 @@ const en: TranslationMap = {
     'You may share copies, modified or not, as long as each one includes this license (or its link) and any "Required Notice:" lines.',
   "license.summary.item4": "Your patent license ends if you claim in writing that the software infringes a patent.",
   "license.summary.item5":
-    "If you break the terms, you keep your license only if you fix the problem within 32 days of being notified in writing.",
+    "After your first written notice of a violation, you can keep your licenses if you fully comply with the terms and take practical steps to correct past violations within 32 days of receiving the notice.",
   "license.summary.item6": "The software comes as is, with no warranty, and the author is not liable for any damages.",
   "license.summary.note": "This summary is for convenience and is not legal advice. Only the full license text below is binding.",
   "editor.paletteName.label": "Palette name",

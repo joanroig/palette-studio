@@ -41,7 +41,7 @@ import { mergeLibraries, palettesEquivalent, resolveMergedActivePaletteId, type 
 import { syncCloudProfileForm } from "./profile";
 import { ensureUserAvatar } from "./profile-store";
 import { unpublishPalette, upsertPublicPalette } from "./public";
-import { buildSyncPayload, parseSyncPayload } from "./serializer";
+import { buildSyncPayload, parseSyncPayload, resolveSyncedPreferences } from "./serializer";
 import { renderCloudUserCard } from "./user-card";
 import { isCloudUserVerified, requireVerifiedCloudUser } from "./verification";
 
@@ -335,9 +335,10 @@ const applyRemoteLibrary = (payload: SyncPayload, library: LibrarySnapshot, acti
     // collapsed and stops being the folder on screen.
     replaceLibrary(library);
     state.activePaletteId = activePaletteId;
-    applyRemotePreferences(payload.preferences);
+    const preferences = resolveSyncedPreferences(payload.preferences, getPreferencesPayload());
+    applyRemotePreferences(preferences);
     persistPreferences();
-    syncPaletteColorNames(payload.preferences.colorNameFormat);
+    syncPaletteColorNames(preferences.colorNameFormat);
   } finally {
     cloudState.applyingRemote = false;
   }

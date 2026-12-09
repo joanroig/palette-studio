@@ -34,13 +34,23 @@ const sanitizeFolder = (folder: Folder): Folder => ({ id: folder.id, name: folde
 
 const sanitizePreferences = (preferences: Preferences): StoredPreferences => ({
   theme: preferences.theme,
-  colorNameFormat: preferences.colorNameFormat,
+  colorNameFormat: preferences.colorNameFormat === "chinese" ? "pantone" : preferences.colorNameFormat,
   addBlackWhite: preferences.addBlackWhite,
   exportFormat: preferences.exportFormat,
   colorNotation: preferences.colorNotation,
   generateStyle: preferences.generateStyle ?? "shade",
   motion: preferences.motion ?? "system",
-  language: preferences.language ?? "system",
+  language: preferences.language === "zh" ? "system" : (preferences.language ?? "system"),
+});
+
+export const resolveSyncedPreferences = (
+  synced: StoredPreferences,
+  local: Pick<Preferences, "language" | "colorNameFormat">,
+): Preferences => ({
+  ...synced,
+  // Keep the new choices on this device when the cloud document contains v4-compatible values.
+  language: local.language === "zh" ? local.language : synced.language,
+  colorNameFormat: local.colorNameFormat === "chinese" ? local.colorNameFormat : synced.colorNameFormat,
 });
 
 export const buildSyncPayload = (
@@ -104,7 +114,7 @@ const isStoredPreferences = (value: unknown): value is StoredPreferences => {
     typeof candidate.colorNotation === "string" &&
     typeof candidate.generateStyle === "string" &&
     (candidate.motion === "system" || candidate.motion === "on" || candidate.motion === "off") &&
-    (candidate.language === "system" || candidate.language === "en" || candidate.language === "es" || candidate.language === "zh")
+    (candidate.language === "system" || candidate.language === "en" || candidate.language === "es")
   );
 };
 
