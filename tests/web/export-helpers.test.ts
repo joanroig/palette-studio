@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { getPaletteHexes, selectExportTargets, selectPrimaryExportPalette } from "../../web/src/app/export/helpers.js";
+import { getPaletteHexes, getUniquePaletteFileStems, selectExportTargets, selectPrimaryExportPalette } from "../../web/src/app/export/helpers.js";
 import type { Palette } from "../../web/src/app/types.js";
 
 const paletteA: Palette = {
@@ -50,6 +50,20 @@ test("selectPrimaryExportPalette falls back to first target", () => {
   const targets = [paletteA, paletteB];
   const primary = selectPrimaryExportPalette(targets, targets, "missing");
   assert.equal(primary?.id, "palette-a");
+});
+
+test("batch filenames avoid sanitized and case-insensitive collisions without occupying existing names", () => {
+  const names = ["山色", "海色", "Storm", "storm", "Storm-2", "Storm", "Sea salt", "Sea-salt"];
+  assert.deepEqual(getUniquePaletteFileStems(names), [
+    "palette",
+    "palette-2",
+    "Storm",
+    "storm-3",
+    "Storm-2",
+    "Storm-4",
+    "Sea-salt",
+    "Sea-salt-2",
+  ]);
 });
 
 test("getPaletteHexes returns lowercase hex without prefix", () => {

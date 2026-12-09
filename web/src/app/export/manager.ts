@@ -18,7 +18,7 @@ import { getContrastColor, getRgb255, rgbToHex } from "../utils/color";
 import { escapeMarkup, sanitizeFileName } from "../utils/text";
 import type { PaletteSheet } from "./builders";
 import { buildCodeExport, buildCssExport, buildEmbedExport, buildPaletteSheet, buildSvgExport, buildTailwindExport } from "./builders";
-import { getPaletteHexes, selectExportTargets, selectPrimaryExportPalette } from "./helpers";
+import { getPaletteHexes, getUniquePaletteFileStems, selectExportTargets, selectPrimaryExportPalette } from "./helpers";
 
 let paletteToolsPromise: Promise<typeof import("@core/palette")> | null = null;
 
@@ -303,8 +303,9 @@ const exportPalettes = async (palettes: Palette[], format: string) => {
       loadPaletteTools(),
     ]);
     const zip = new JSZip();
-    for (const palette of palettes) {
-      const cleanName = sanitizeFileName(palette.name);
+    const fileStems = getUniquePaletteFileStems(palettes.map((palette) => palette.name));
+    for (const [index, palette] of palettes.entries()) {
+      const cleanName = fileStems[index];
       const payload = {
         name: palette.name,
         colors: palette.colors.map((color) => ({
