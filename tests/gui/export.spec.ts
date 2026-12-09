@@ -1,4 +1,7 @@
+import { readFile } from "node:fs/promises";
+
 import playwright from "@playwright/test";
+import JSZip from "jszip";
 
 const { expect, test } = playwright;
 
@@ -87,4 +90,42 @@ test("the all-formats tile downloads a zip", async ({ page }) => {
   await page.locator("[data-export-format='all']").click();
 
   expect((await download).suggestedFilename()).toMatch(/\.zip$/);
+});
+
+test("a batch ZIP preserves palettes whose names sanitize to the same filename", async ({ page }) => {
+  await page.goto("/");
+  await page.click("#open-import");
+  await page.setInputFiles("#file-input", [
+    {
+      name: "山色.gpl",
+      mimeType: "text/plain",
+      buffer: Buffer.from("GIMP Palette\nName: 山色\n#\n255 0 0 Red\n"),
+    },
+    {
+      name: "海色.gpl",
+      mimeType: "text/plain",
+      buffer: Buffer.from("GIMP Palette\nName: 海色\n#\n0 0 255 Blue\n"),
+    },
+  ]);
+  await expect(page.locator(".palette-card")).toHaveCount(2);
+  await page.locator('#import-modal button[data-close="true"]').click();
+  await page.click("#open-export");
+
+  const download = page.waitForEvent("download");
+  await page.locator("[data-export-format='all']").click();
+  const archive = await JSZip.loadAsync(await readFile(await (await download).path()));
+  expect(Object.keys(archive.files).sort()).toEqual([
+    "palette-2.ase",
+    "palette-2.gpl",
+    "palette-2.swatches",
+    "palette.ase",
+    "palette.gpl",
+    "palette.swatches",
+  ]);
+  const first = await archive.file("palette.gpl")?.async("string");
+  const second = await archive.file("palette-2.gpl")?.async("string");
+  expect(first).toContain("Name: 山色");
+  expect(first).toContain("255 0 0");
+  expect(second).toContain("Name: 海色");
+  expect(second).toContain("0 0 255");
 });
